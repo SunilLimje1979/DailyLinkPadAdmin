@@ -1,5 +1,5 @@
 """
-WSGI config for DrishticrmAdmin project.
+WSGI config for DailyLinkPadAdmin project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'DrishticrmAdmin.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'DailyLinkPadAdmin.settings')
 
 application = get_wsgi_application()

@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="content container-fluid">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <h3 class="page-title" style="color: #008373; font-weight: 700;">Sales Partners &amp; Referral Report</h3>
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'index' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Sales &amp; Referrals</li>
+                </ul>
+            </div>
+            <div class="col-auto">
+                <button type="button" class="btn btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#addSalesModal" style="background-color: #008373; border-color: #008373;">
+                    <i class="fas fa-plus me-1"></i> Add Sales Partner
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% include "includes/message.html" %}
+
+    <!-- Top Counter Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, #0284c7, #071233); color: white; border-radius: 14px;">
+                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1" style="font-size: 11px; opacity: 0.85;">Total Sales Team</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_sales_team }}</h2>
+                    </div>
+                    <div style="font-size: 32px; opacity: 0.8;"><i class="fas fa-user-tie"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, #7c3aed, #4c1d95); color: white; border-radius: 14px;">
+                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1" style="font-size: 11px; opacity: 0.85;">Active Promo Codes</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_promo_codes }}</h2>
+                    </div>
+                    <div style="font-size: 32px; opacity: 0.8;"><i class="fas fa-tags"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0" style="background: linear-gradient(135deg, #10b981, #065f46); color: white; border-radius: 14px;">
+                <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase mb-1" style="font-size: 11px; opacity: 0.85;">Total Referred Apps</h6>
+                        <h2 class="mb-0 fw-bold">{{ total_referred_users }}</h2>
+                    </div>
+                    <div style="font-size: 32px; opacity: 0.8;"><i class="fas fa-check-double"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Partners Table -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 14px; overflow: hidden;">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="card-title mb-0 fw-bold" style="color: #071233;">All Sales Partners &amp; Tracking</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background: #f8fafc; font-size: 12px; text-transform: uppercase;">
+                        <tr>
+                            <th class="ps-4">Sales Partner</th>
+                            <th>Mobile</th>
+                            <th>Assigned Promo Codes (Click to Copy Link)</th>
+                            <th class="text-center">Total Joined</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ex in report_data %}
+                        <tr>
+                            <td class="ps-4">
+                                <strong style="color: #0b1e4f;">{{ ex.name }}</strong>
+                            </td>
+                            <td>{{ ex.mobile }}</td>
+                            <td>
+                                {% for p in ex.promo_codes %}
+                                <span class="badge bg-light text-dark border p-2 me-1 mb-1 d-inline-flex align-items-center" style="font-size: 11px;">
+                                    <strong style="color: #0284c7;">{{ p.code }}</strong> 
+                                    <span class="text-success ms-1">({{ p.discount_percentage }}% OFF)</span>
+                                    <span class="badge bg-primary ms-1 me-1">{{ p.referrals_count }} Joined</span>
+
+                                    <!-- ✅ 1-Click Copy Link बटण -->
+                                    <button type="button" class="btn btn-sm btn-outline-primary ms-1 py-0 px-2" 
+                                            style="font-size: 10px; border-radius: 6px;"
+                                            title="Copy Referral Link"
+                                            onclick="copyReferralLink('{{ p.code }}')">
+                                        <i class="fas fa-copy me-1"></i> Copy Link
+                                    </button>
+                                </span>
+                                {% empty %}
+                                <span class="text-muted small">No promo codes</span>
+                                {% endfor %}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-success p-2" style="font-size: 13px;">{{ ex.total_referrals }} Apps</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button type="button" class="btn btn-sm btn-outline-success fw-bold me-1" data-bs-toggle="modal" data-bs-target="#addCodeModal{{ ex.exec_id }}">
+                                    <i class="fas fa-plus me-1"></i> Add Code
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="modal" data-bs-target="#viewAppsModal{{ ex.exec_id }}">
+                                    <i class="fas fa-list me-1"></i> View Clients
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No Sales Partners added yet. Click "+ Add Sales Partner" to add.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- ALL MODALS (OUTSIDE THE TABLE) -->
+<!-- ============================================================== -->
+
+{% for ex in report_data %}
+<!-- 1. Modal: Add Another Promo Code for Existing Partner -->
+<div class="modal fade" id="addCodeModal{{ ex.exec_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title fw-bold">Add Promo Code for {{ ex.name }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="name" value="{{ ex.name }}">
+                <input type="hidden" name="mobile" value="{{ ex.mobile }}">
+                <div class="modal-body p-4 text-start">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">New Promo Code (e.g. SANK10) *</label>
+                        <input type="text" name="promo_code" class="form-control text-uppercase fw-bold" placeholder="e.g. SANK10" required maxlength="10">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Discount Percentage (%) *</label>
+                        <input type="number" step="0.5" name="discount" class="form-control" placeholder="e.g. 10" value="10" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success fw-bold">Save New Code</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Modal: Clients Joined via this Executive -->
+<div class="modal fade" id="viewAppsModal{{ ex.exec_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header bg-light py-3 border-bottom">
+                <h5 class="modal-title fw-bold" style="color: #071233;">Clients Joined via {{ ex.name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>App Name</th>
+                                <th>Owner Name</th>
+                                <th>Contact</th>
+                                <th class="text-center">Promo Code Used</th>
+                                <th class="text-center">Registered On</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in ex.promo_codes %}
+                                {% for a in p.referred_apps %}
+                                <tr>
+                                    <td><strong style="color: #0b1e4f;">{{ a.app_name }}</strong></td>
+                                    <td>{{ a.owner_name }}</td>
+                                    <td><a href="tel:{{ a.owner_contact }}">{{ a.owner_contact }}</a></td>
+                                    <td class="text-center"><span class="badge bg-info text-dark">{{ p.code }}</span></td>
+                                    <td class="text-center">{{ a.registered_on }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% endfor %}
+                            {% if ex.total_referrals == 0 %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">No clients have registered with this partner's code yet.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-0 py-2">
+                <button type="button" class="btn btn-sm btn-secondary fw-bold" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- 3. Modal: Add New Sales Partner (First Time) -->
+<div class="modal fade" id="addSalesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header text-white" style="background: #008373;">
+                <h5 class="modal-title fw-bold"><i class="fas fa-user-plus me-1"></i> Add Sales Partner &amp; Promo Code</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="modal-body p-4 text-start">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Partner Full Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. Sanket Pawar" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Mobile Number *</label>
+                        <input type="tel" name="mobile" class="form-control" placeholder="10-digit mobile" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-7">
+                            <label class="form-label small fw-bold">Promo Code (e.g. SANK05) *</label>
+                            <input type="text" name="promo_code" class="form-control text-uppercase fw-bold" placeholder="e.g. SANK05" maxlength="10" required>
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small fw-bold">Discount % *</label>
+                            <input type="number" step="0.5" name="discount" class="form-control" placeholder="e.g. 5" value="5" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold" style="background-color: #008373; border-color: #008373;">Save Partner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ 1-Click Copy Link Script -->
+<script>
+function copyReferralLink(code) {
+    // लाईव्ह सर्व्हरवरील थेट रेफरल लिंक:
+    const fullUrl = `https://dailylinkpad.app/DailyLinkPad/registerationpage/?ref=${code}`;
+    
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(fullUrl).then(() => {
+            alert(`✅ Referral Link Copied to Clipboard!\n\n${fullUrl}\n\n(Now you can paste it directly on WhatsApp)`);
+        }).catch(() => {
+            prompt("Copy this referral link:", fullUrl);
+        });
+    } else {
+        prompt("Copy this referral link:", fullUrl);
+    }
+}
+</script>
+
+{% endblock content %}

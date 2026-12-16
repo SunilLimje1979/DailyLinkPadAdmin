@@ -15,4 +15,6 @@ urlpatterns = [
     path('reset_password/',reset_password,name='reset_password'),
     path('toggle_subscription_status/',toggle_subscription_status,name='toggle_subscription_status'),
 
+    path('sales_report/', sales_report, name='sales_report'),
+
 ]

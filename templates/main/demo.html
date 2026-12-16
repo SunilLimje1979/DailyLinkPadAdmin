@@ -14,155 +14,120 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
     <style>
         body {
-            background-color: #f8f9fa;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        .form-container {
-            width: 65%;  
-            margin-top: 1px;
-            padding: 2px;
-            background-color: #f8f9fa;
-            border-radius: 10px;
-            max-height: 80vh;
-            overflow-y: auto;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        .form-container::-webkit-scrollbar {
-            display: none;
-        }
-
-        .navbar-brand1 {
-            color: #FFFFFF;
-            font-size: 25px;
-        }
-
-        .user-card {
-            background-color: #71d4c895;
-            border-radius: 7px;
-            margin-top: 5px;
-            padding: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            position: relative;
-        }
-        .message-card {
-            background-color: #71d4c895;
-            border-radius: 7px;
-            margin-top: 5px;
-            padding: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: relative;
-        }
-
-        .user-info {
-            font-size: 16px;
-            color: #0c0c0d;
-        }
-
-        .phone-number {
-            position: absolute;
-            left: 10px;
-        }
-
-        .doctor-name {
-            padding-left: 150px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            background-color: #f1f5f9 !important;
+            font-family: 'Poppins', system-ui, -apple-system, sans-serif !important;
         }
 
         .flex-container {
             display: flex;
             justify-content: space-between;
             margin-top: 10px;
-            height: calc(100vh - 60px);
+            height: calc(100vh - 85px);
+            gap: 16px;
         }
 
-        .search-bar {
-            width: 100%;
-            margin-bottom: 10px;
-            position: relative;
-        }
-
-        .filter-icon {
-            position: absolute;
-            top: 50%;
-            right: 10px;
-            transform: translateY(-50%);
-            cursor: pointer;
-        }
-
-        .filter-container {
-            display: none;
-            background-color: #fff;
-            padding: 10px;
-            border-radius: 5px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            margin-bottom: 10px;
-        }
-
+        /* डावीकडील ॲप्स लिस्ट (User List) */
         .user-list {
-            width: 35%;
+            width: 36%;
             max-height: 100%;
             overflow-y: auto;
-            -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        .user-list::-webkit-scrollbar { display: none; }
 
-        .user-list::-webkit-scrollbar {
-            display: none;
-        }
-
+        /* ✅ १. Top Registered Apps Banner (रॉयल ब्लू नेव्ही थीम) */
         .data-block1 {
-            border: 1px solid #ddd;
-            padding: 7px;
-            margin-bottom: 5px;
-            cursor: pointer;
-            background-color: #109787;
-            border-radius: 10px;
-            transition: background-color 0.3s;
+            background: linear-gradient(135deg, #0b2566 0%, #1d4ed8 100%) !important;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.25);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.15);
         }
-
+        .navbar-brand1 {
+            color: #ffffff !important;
+            font-size: 16px;
+            font-weight: 800;
+        }
         .doctor-count {
-            color: #FFFFFF;
-            font-size: 25px;
+            color: #93c5fd !important;
+            font-size: 14px;
+            font-weight: 700;
+            background: rgba(255,255,255,0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
         }
 
-         /* Custom CSS for select2 */
-         .select2-container--default .select2-selection--single {
-          border: 1px solid #ced4da;
-          border-radius: .25rem;
-          height: calc(2.50rem + 2px);
-          background-color: #fff;
+        /* सर्च बार */
+        .search-bar {
+            width: 100%;
+            margin-bottom: 12px;
+            position: relative;
         }
-        .select2-container--default .select2-selection--single .select2-selection__arrow {
-            height: calc(1.65rem + 2px);
+        .search-bar input {
+            border-radius: 12px !important;
+            border: 1.5px solid #cbd5e1 !important;
+            padding: 10px 14px !important;
+            font-size: 13.5px !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
         }
-        .select2-container--default .select2-selection--single .select2-selection__rendered {
-            line-height: calc(2.50rem + 2px);
-            width: 250px;
+        .search-bar input:focus {
+            border-color: #0284c7 !important;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15) !important;
         }
-        .select2-container--default .select2-selection--single .select2-selection__arrow b {
-            border-color: #000 transparent transparent transparent;
+
+        /* ✅ २. User Cards (जुना हिरवा रंग काढून पांढरे प्रीमियम कार्ड्स) */
+        .user-card {
+            background: #ffffff !important;
+            border-radius: 12px !important;
+            margin-bottom: 8px !important;
+            padding: 12px 14px !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            cursor: pointer !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-left: 4px solid #0284c7 !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+            transition: all 0.2s ease !important;
         }
-        .select2-container--default .select2-selection--single .select2-selection__arrow {
-            top: 6px;
-            right: 8px;
+        .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.15) !important;
+            border-color: #93c5fd !important;
+            border-left-color: #1d4ed8 !important;
         }
-        .select2-container--default .select2-dropdown {
-            max-height: 750px; /* Adjust the maximum height as needed */
-            overflow-y: auto; /* Enable vertical scrollbar if needed */
+
+        .phone-number {
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            color: #0284c7 !important;
         }
-           
+        .doctor-name {
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #0f172a !important;
+            text-align: right !important;
+        }
+
+        /* उजवीकडील फॉर्म कंटेनर */
+        .form-container {
+            width: 64%;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+            border: 1px solid #e2e8f0;
+            max-height: 100%;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .form-container::-webkit-scrollbar { display: none; }
     </style>
 </head>
 
@@ -225,7 +190,7 @@
             doctorCards.forEach(card => {
                 card.addEventListener('click', function() {
                     const appId = this.getAttribute('data-appmaster-id');
-                    fetch(`/DrishticrmAdmin/get_appmaster_details/${appId}`)
+                    fetch(`/DailyLinkPadAdmin/get_appmaster_details/${appId}`)
                         .then(response => response.text())
                         .then(html => {
                             document.getElementById('getdoctordetails').innerHTML = html;

@@ -10,7 +10,7 @@ from django.views.decorators.csrf import csrf_exempt
 # Create your views here.
 
 def hello(request):
-    return HttpResponse("Hello Drishti CRM Admin...")
+    return HttpResponse("Hello DLP Admin...")
 
 
 def Login(request):
@@ -44,36 +44,71 @@ def Logout(request):
     return redirect(Login)
 
 
-
 def allRegistered(request):
-    url="https://drishtis.app/DrishticrmMaster/api/get_all_appmasters/"
-    res=requests.get(url)
-    # print(res.text)
-    if(res.json().get('message_code')==1000):
-        all_data=res.json().get('message_data')
-        # print(all_data)
-        city_response = requests.post("https://drishtis.app/drishti_masters/api/get_cities_by_state_id/",json={"state_id":22})
-        cities = (city_response.json().get("message_data", [])).get('cities',[])
-        # print(cities)
-        # return render(request,'main/allRegistered.html',{'all_doctors':all_doctors})
-        return render(request,'main/demo.html',{'all_data':all_data,"cities": cities})
 
-def get_appmaster_details(request,id):
-    print("app_id",id)
+    url = "https://dailylinkpad.app/master/DailyLinkPadMaster/api/get_all_appmasters/"
 
-    api_url="https://drishtis.app/DrishticrmMaster/api/get_appmaster_by_id/"
-    response=requests.post(api_url,json={'app_id':id})
-    appdata=response.json().get("message_data",{})
-    print(appdata)
+    res = requests.get(url)
 
-    sub_res = requests.post("https://drishtis.app/DrishticrmMaster/api/validate_subscription/", json={"app_id":id})
-    print(sub_res.text)
-    subdata=sub_res.json().get('message_data',{})
-    subdata['validity'] = sub_res.json().get('message_text')
-    print(subdata)
-     
+    if res.json().get('message_code') == 1000:
+
+        all_data = res.json().get('message_data')
+
+        city_response = requests.post(
+            "https://dailylinkpad.app/master/DailyLinkPadMaster/api/get_cities_by_state_id/",
+            json={"state_id": 22}
+        )
+
+        cities = city_response.json().get("message_data", []).get('cities', [])
+
+        return render(request, 'main/demo.html', {
+            'all_data': all_data,
+            'cities': cities
+        })
+
+
+# DailyLinkPadAdmin/crmadmin/views.py मधील get_appmaster_details:
+
+def get_appmaster_details(request, id):
+    try:
+        master_base = "https://dailylinkpad.app/master/DailyLinkPadMaster/api"
+
+        # १. ॲपची मूळ माहिती आणणे
+        api_url = f"{master_base}/get_appmaster_by_id/"
+        response = requests.post(api_url, json={'app_id': id}, timeout=15)
         
-    return render(request,'main/appDetails.html',{'appdata':appdata,'subdata':subdata})
+        appdata = {}
+        if response.status_code == 200 and response.text.strip():
+            app_api_data = response.json()
+            if app_api_data.get('message_code') == 1000:
+                appdata = app_api_data.get('message_data', {})
+
+        # २. सबस्क्रिप्शन तपासणे (✅ 404 आल्यास क्रॅश न होता सुरक्षित हाताळणे)
+        sub_url = f"{master_base}/validate_subscription/"
+        sub_res = requests.post(sub_url, json={'app_id': id}, timeout=15)
+        
+        subdata = {}
+        if sub_res.status_code == 200 and sub_res.text.strip():
+            sub_api_data = sub_res.json()
+            subdata = sub_api_data.get('message_data') or {}
+            subdata['validity'] = sub_api_data.get('message_text', 'Active')
+        else:
+            # जर सबस्क्रिप्शन नसेल तर एरर न फेकता नो सबस्क्रिप्शन दाखवणे:
+            subdata = {
+                'validity': 'No Subscription Found',
+                'status': 1,
+                'subscription_start_on': '-',
+                'subscription_end_on': '-',
+                'remaining_days': 0
+            }
+
+        return render(request, 'main/appDetails.html', {
+            'appdata': appdata,
+            'subdata': subdata
+        })
+
+    except Exception as e:
+        return HttpResponse(f"Error fetching app details: {str(e)}", status=500)
 
 @csrf_exempt
 def reset_password(request):
@@ -90,7 +125,7 @@ def reset_password(request):
             print(user_id,new_password)
             
             #Call the external API to reset the password
-            api_response = requests.post('https://drishtis.app/DrishticrmMaster/api/change_password/', json={
+            api_response = requests.post('https://dailylinkpad.app/master/DailyLinkPadMaster/api/change_password/', json={
                 'user_id': user_id,
                 'new_password': new_password
             })
@@ -135,7 +170,7 @@ def toggle_subscription_status(request):
             else:
                 sub_status=0
             #Call the external API to toggle the subscription status
-            api_response = requests.post('https://drishtis.app/DrishticrmMaster/api/update_subscription_status/', json={
+            api_response = requests.post('https://dailylinkpad.app/master/DailyLinkPadMaster/api/update_subscription_status/', json={
                 'appmaster_subscription_id': subscription_id,
                 'subscription_status': sub_status
             })
@@ -164,7 +199,7 @@ def filter_doctors(request):
         print(start_date,'start_date')
         print(end_date,'end_date')
         data=[]
-        res=requests.post("https://drishtis.app/drishti_doctor/api/fillter_doctors/",json={"city_id": city,"start_date":start_date,"end_date":end_date})
+        res=requests.post("https://dailylinkpad.app/master/drishti_doctor/api/fillter_doctors/",json={"city_id": city,"start_date":start_date,"end_date":end_date})
         data=res.json().get('message_data',[])
         print(data)
         return JsonResponse({'doctors': data})
@@ -173,3 +208,57 @@ def filter_doctors(request):
     
 
 
+# DailyLinkPadAdmin/crmadmin/views.py च्या शेवटी:
+
+def sales_report(request):
+    """Admin Panel मध्ये Sales Persons आणि Referrals रिपोर्ट दाखवणे व नवीन ॲड करणे"""
+    master_api = "https://dailylinkpad.app/master/DailyLinkPadMaster/api/get_sales_referral_report/"
+
+    # नवीन सेल्समन व प्रोमो कोड ॲड करणे
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        mobile = request.POST.get("mobile", "").strip()
+        promo_code = request.POST.get("promo_code", "").strip().upper()
+        discount = request.POST.get("discount", "0").strip()
+
+        try:
+            resp = requests.post(master_api, json={
+                "name": name,
+                "mobile": mobile,
+                "promo_code": promo_code,
+                "discount": discount
+            }, timeout=15)
+            data = resp.json()
+            if data.get("message_code") == 1000:
+                messages.success(request, data.get("message_text"))
+            else:
+                messages.error(request, data.get("message_text"))
+        except Exception as e:
+            messages.error(request, f"Error: {e}")
+        return redirect("sales_report")
+
+    # GET: रिपोर्ट आणणे
+    report_data = []
+    total_sales_team = 0
+    total_promo_codes = 0
+    total_referred_users = 0
+
+    try:
+        resp = requests.get(master_api, timeout=35)
+        if resp.status_code == 200:
+            res_json = resp.json()
+            if res_json.get("message_code") == 1000:
+                report_data = res_json.get("message_data", [])
+                total_sales_team = len(report_data)
+                for ex in report_data:
+                    total_promo_codes += len(ex.get("promo_codes", []))
+                    total_referred_users += ex.get("total_referrals", 0)
+    except Exception as e:
+        messages.error(request, f"Failed to fetch sales report: {e}")
+
+    return render(request, "main/sales_report.html", {
+        "report_data": report_data,
+        "total_sales_team": total_sales_team,
+        "total_promo_codes": total_promo_codes,
+        "total_referred_users": total_referred_users,
+    })

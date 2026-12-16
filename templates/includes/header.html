@@ -1,52 +1,64 @@
 {% load static %}
-<div class="header" style="background-color: #008373;">
+<div class="header">
+    <!-- Header Left (मोठा व छोटा लोगो - साइडबारनुसार आपोआप बदलेल) -->
     <div class="header-left">
-        <a href="{% url 'index' %}" class="logo text-decoration-none text-body-secondary">
-            <h3 style="color: #008373;">
-                <span>
-                    <img src="{% static 'assets/img/OPDLogo.png' %}" alt="Logo"> Admin Panel
-                </span>
-            </h3>
+        <!-- १. साइडबार ओपन असताना पूर्ण लोगो -->
+        <a href="{% url 'index' %}" class="logo text-decoration-none">
+            <img src="{% static 'assets/img/app_icon.png' %}" alt="Logo" width="32" height="32" 
+                 style="border-radius: 8px; vertical-align: middle; margin-right: 6px;" 
+                 onerror="this.onerror=null;this.src='{% static 'assets/img/OPDLogo.png' %}';">
+            <span style="color: #ffffff; font-weight: 800; font-size: 16px; letter-spacing: -0.3px;"></span>
         </a>
         
-        <a href="" class="logo logo-small">
-            <img src="{% static 'assets/img/OPDLogo.png' %}" alt="Logo" width="30" height="30">
+        <!-- २. साइडबार हाइड (छोटा) असताना फक्त ३०px चा आयकॉन -->
+        <a href="{% url 'index' %}" class="logo logo-small">
+            <img src="{% static 'assets/img/app_icon.png' %}" alt="Logo" width="30" height="30" 
+                 style="border-radius: 6px;" 
+                 onerror="this.onerror=null;this.src='{% static 'assets/img/OPDLogo.png' %}';">
         </a>
     </div>
-    <a href="javascript:void(0);" id="toggle_btn">
+
+    <!-- Toggle Hamburger Button -->
+    <a href="javascript:void(0);" id="toggle_btn" style="color: #ffffff; font-size: 18px;">
         <i class="fas fa-align-left"></i>
     </a>
+
+    <!-- Top Center Welcome Message -->
     <div class="top-nav-search mt-3">
-        <h4 style="color: white;"><strong>Welcome</strong><span style="color: white;"> {{request.user.username}}!</span></h4>
+        <h4 style="color: #ffffff; font-size: 15px; margin: 0;">
+            <strong>Welcome</strong> 
+            <span style="color: #93c5fd; font-weight: 700;">
+                {{ request.user.username|default:"Admin" }}!
+            </span>
+        </h4>
     </div>
-    <a class="mobile_btn" id="mobile_btn">
+
+    <a class="mobile_btn" id="mobile_btn" style="color: #ffffff;">
         <i class="fas fa-bars"></i>
     </a>
+
+    <!-- User Profile Dropdown -->
     <ul class="nav user-menu">
-       
         <li class="nav-item dropdown has-arrow">
-            <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown">
+            <a href="#" class="dropdown-toggle nav-link" data-toggle="dropdown" style="display: flex; align-items: center; gap: 8px;">
                 <span class="user-img">
-                    
-                    <img class="rounded-circle" src="{% static 'assets\img\profiles\shopkeeper.png' %}" width="31"
-                        alt="{{request.user}}">
-                    </span>
+                    <img class="rounded-circle" src="{% static 'assets/img/profiles/shopkeeper.png' %}" width="34" height="34" alt="Admin" style="border: 2px solid rgba(255,255,255,0.4);" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png';">
+                </span>
+                <span style="color: #ffffff; font-weight: 600; font-size: 13px;">
+                    {{ request.user.username|default:"Admin" }}
+                </span>
             </a>
-            <div class="dropdown-menu">
-                <div class="user-header">
-                    <div class="avatar avatar-sm">
-                        <img src="{% static 'assets\img\profiles\shopkeeper.png' %}" alt="User Image" class="avatar-img rounded-circle">
-                        
-                    </div>
+            <div class="dropdown-menu dropdown-menu-right" style="border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: 1px solid #e2e8f0;">
+                <div class="user-header" style="background: linear-gradient(135deg, #0b2566, #1d4ed8); padding: 12px 16px; border-top-left-radius: 12px; border-top-right-radius: 12px;">
                     <div class="user-text" style="color: white;">
-                        <h6 class='my-2'>{{request.user.first_name}} {{request.user.first_last}}</h6>
-                       
-                
+                        <h6 class="mb-0 fw-bold">{{ request.user.username|default:"Administrator" }}</h6>
+                        <small style="opacity: 0.85; font-size: 11px;">Super Admin</small>
                     </div>
                 </div>
-                <a class="dropdown-item" href="">My Profile</a>
-                <a class="dropdown-item" href="">Inbox</a>
-                <a class="dropdown-item" href="{% url 'Logout' %}">Logout</a>
+                <a class="dropdown-item py-2" href="{% url 'sales_report' %}"><i class="fas fa-users-cog me-2 text-primary"></i> Sales &amp; Referrals</a>
+                <a class="dropdown-item py-2" href="{% url 'allRegistered' %}"><i class="fa-brands fa-app-store me-2 text-success"></i> Registered Apps</a>
+                <div class="dropdown-divider my-1"></div>
+                <a class="dropdown-item py-2 text-danger fw-bold" href="{% url 'Logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
             </div>
         </li>
     </ul>
